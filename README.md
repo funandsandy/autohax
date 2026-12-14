@@ -1,17 +1,21 @@
-# AutoHax for Wii U (GitHub Pages + Cloudflare R2)
+# AutoHax for Wii U (GitHub Pages entry + Cloudflare R2 payloads)
 
-Static entry pages + R2-backed payload distribution. The NAS only needs to
-keep `files.txt`/`files/` up to date on R2; the boot chain itself is fully static.
+GitHub Pages serves only the static entry pages. All native curl downloads
+(loader and installer) use `https://ciagent.dpdns.org/wiiu/`.
+
+Why: the `*.github.io` certificate chain ends at ISRG Root X1, which the Wii U
+NSSL trust store does not contain. The Cloudflare/GTS chain used by
+`ciagent.dpdns.org` is cross-signed to GlobalSign Root CA, which Wii U trusts.
 
 ## Layout
 - `/` - home page (two buttons)
-- `/autohax/exploit.html` - button (1): JsTypeHax UAF -> loads `/l`
-- `/l` - official loader, patched to load `/d`
-- `/d` - AutoHax installer `v3.3.0-r2`, `SERVER_BASE=https://ciagent.dpdns.org/wiiu`
+- `/autohax/exploit.html` - button (1): JsTypeHax UAF -> loads R2 `/wiiu/l`
 - `/exploit/Exploit.html` - button (2): enter Aroma
 
-The installer fetches `/files.txt` and `/files/*` from
-`https://ciagent.dpdns.org/wiiu/` (Cloudflare R2 bucket `ciagent-data`, prefix `wiiu/`).
+R2 (bucket `ciagent-data`, prefix `wiiu/`):
+- `/wiiu/l` - official loader, patched to load `/wiiu/d`
+- `/wiiu/d` - AutoHax installer `v3.3.0-r2`, `SERVER_BASE=https://ciagent.dpdns.org/wiiu`
+- `/wiiu/files.txt` and `/wiiu/files/*` - Aroma component files
 
 ## Notes
 - Button (2) is served as plain HTML here. On the NAS nginx it used
