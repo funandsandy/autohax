@@ -1,5 +1,8 @@
 # AutoHax for Wii U (GitHub Pages entry + Cloudflare R2 payloads)
 
+Preferred entry: `https://autohax.dpdns.org/`
+GitHub default URL also works: `https://funandsandy.github.io/wiiu/`
+
 GitHub Pages serves only the static entry pages. All native curl downloads
 (loader and installer) use `https://ciagent.dpdns.org/wiiu/`.
 
