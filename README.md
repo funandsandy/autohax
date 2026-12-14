@@ -1,29 +1,25 @@
-# AutoHax for Wii U (Cloudflare Pages entry + Cloudflare R2 payloads)
+# AutoHax for Wii U (static entry + Aliyun container payloads)
 
 Entry: `https://autohax.dpdns.org/`
-Hosted on Cloudflare Pages from the private repository `funandsandy/autohax`.
+Hosted on GitHub Pages (CNAME). The static site serves only the entry pages;
+all native curl downloads (loader, installer, Aroma files) come from the
+Aliyun container at `http://8.148.155.19:8088`.
 
-Cloudflare Pages serves only the static entry pages. All native curl downloads
-(loader and installer) use `https://ciagent.dpdns.org/wiiu/`.
-
-Why not `*.github.io`: that certificate chain ends at ISRG Root X1, which the
-Wii U NSSL trust store does not contain. The Cloudflare/GTS chain used by both
-`autohax.dpdns.org` (Pages) and `ciagent.dpdns.org` (R2) is cross-signed to
-GlobalSign Root CA, which Wii U trusts.
-
-## Layout
+## Boot chain
 - `/` - home page (two buttons)
-- `/autohax/exploit.html` - button (1): JsTypeHax UAF -> loads R2 `/wiiu/l`
+- `/autohax/exploit.html` - button (1): JsTypeHax UAF, loads loader from
+  `http://8.148.155.19:8088/payload/loader.elf`
 - `/exploit/Exploit.html` - button (2): enter Aroma
+- Aliyun container: loader -> `/d` (AutoHax v3.2.1,
+  `SERVER_BASE=http://8.148.155.19:8088`) -> `/files.txt` + `/files/*`
 
-R2 (bucket `ciagent-data`, prefix `wiiu/`):
-- `/wiiu/l` - official loader, patched to load `/wiiu/d`
-- `/wiiu/d` - AutoHax installer `v3.3.0-r2`, `SERVER_BASE=https://ciagent.dpdns.org/wiiu`
-- `/wiiu/files.txt` and `/wiiu/files/*` - Aroma component files
+## Why HTTP + IP
+HTTP on an IP:port is the chain originally verified on real hardware. It also
+avoids the certificate issue: `*.github.io` ends at ISRG Root X1 which the
+Wii U NSSL trust store lacks. Cloudflare R2 was briefly used but its
+cross-border link was slow (AMS node, TTFB 1s+), so it is no longer used.
 
 ## Notes
-- Button (2) is served as plain HTML here. On the NAS nginx it used
-  `Content-Encoding: gzip` via `gzip_static`; Cloudflare Pages does not set
-  that header for plain files. If button (2) misbehaves on console, that is
-  the likely cause.
-- Do NOT put `sync_to_r2.py` or any R2 credentials in this repository.
+- Button (2) is served as plain HTML here. If it misbehaves on console, the
+  gzip header is the likely cause.
+- No credentials or sync scripts are stored in this repository.
