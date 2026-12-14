@@ -1,14 +1,15 @@
-# AutoHax for Wii U (GitHub Pages entry + Cloudflare R2 payloads)
+# AutoHax for Wii U (Cloudflare Pages entry + Cloudflare R2 payloads)
 
-Preferred entry: `https://autohax.dpdns.org/`
-GitHub default URL also works: `https://funandsandy.github.io/wiiu/`
+Entry: `https://autohax.dpdns.org/`
+Hosted on Cloudflare Pages from the private repository `funandsandy/autohax`.
 
-GitHub Pages serves only the static entry pages. All native curl downloads
+Cloudflare Pages serves only the static entry pages. All native curl downloads
 (loader and installer) use `https://ciagent.dpdns.org/wiiu/`.
 
-Why: the `*.github.io` certificate chain ends at ISRG Root X1, which the Wii U
-NSSL trust store does not contain. The Cloudflare/GTS chain used by
-`ciagent.dpdns.org` is cross-signed to GlobalSign Root CA, which Wii U trusts.
+Why not `*.github.io`: that certificate chain ends at ISRG Root X1, which the
+Wii U NSSL trust store does not contain. The Cloudflare/GTS chain used by both
+`autohax.dpdns.org` (Pages) and `ciagent.dpdns.org` (R2) is cross-signed to
+GlobalSign Root CA, which Wii U trusts.
 
 ## Layout
 - `/` - home page (two buttons)
@@ -22,6 +23,7 @@ R2 (bucket `ciagent-data`, prefix `wiiu/`):
 
 ## Notes
 - Button (2) is served as plain HTML here. On the NAS nginx it used
-  `Content-Encoding: gzip` via `gzip_static`; GitHub Pages cannot set that
-  header. If button (2) misbehaves on console, that is the likely cause.
+  `Content-Encoding: gzip` via `gzip_static`; Cloudflare Pages does not set
+  that header for plain files. If button (2) misbehaves on console, that is
+  the likely cause.
 - Do NOT put `sync_to_r2.py` or any R2 credentials in this repository.
